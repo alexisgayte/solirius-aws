@@ -1,0 +1,72 @@
+name: Terraform infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the generated Terraform plan
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-infrastructure
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      TERRAFORM_ROLE_ARN: ${{ vars.TERRAFORM_ROLE_ARN }}
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+      TF_STATE_KEY: ${{ vars.TF_STATE_KEY }}
+      TF_VAR_github_repository: ${{ github.repository }}
+      TF_VAR_github_branch: main
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Validate deployment configuration
+        run: |
+          : "${AWS_REGION:?Set the AWS_REGION repository variable}"
+          : "${TERRAFORM_ROLE_ARN:?Set the TERRAFORM_ROLE_ARN repository variable}"
+          : "${TF_STATE_BUCKET:?Set the TF_STATE_BUCKET repository variable}"
+          : "${TF_STATE_KEY:?Set the TF_STATE_KEY repository variable}"
+
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+          terraform_wrapper: false
+
+      - name: Initialize Terraform
+        run: |
+          terraform -chdir=pipeline init \
+            -input=false \
+            -backend-config="bucket=$TF_STATE_BUCKET" \
+            -backend-config="key=$TF_STATE_KEY" \
+            -backend-config="region=$AWS_REGION" \
+            -backend-config="use_lockfile=true"
+
+      - name: Check formatting and validate
+        run: |
+          terraform fmt -check -recursive pipeline
+          terraform -chdir=pipeline validate
+
+      - name: Create Terraform plan
+        run: terraform -chdir=pipeline plan -input=false -out=tfplan
+
+      - name: Apply Terraform plan
+        if: inputs.apply
+        run: terraform -chdir=pipeline apply -input=false -auto-approve tfplan

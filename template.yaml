@@ -1,0 +1,67 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Node.js Web API on Lambda using a Terraform-managed private SQL Server
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedPattern: '[a-zA-Z0-9-]+'
+  DbUsername:
+    Type: String
+    Default: apiadmin
+  DbSecretArn:
+    Type: String
+    Description: ARN of the RDS-managed master credentials secret
+  LambdaSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: Security group ID used by the Lambda function
+  LambdaSubnetOne:
+    Type: AWS::EC2::Subnet::Id
+    Description: First private subnet ID used by the Lambda function
+  LambdaSubnetTwo:
+    Type: AWS::EC2::Subnet::Id
+    Description: Second private subnet ID used by the Lambda function
+
+Resources:
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${EnvironmentName}-node-web-api'
+      CodeUri: src/
+      Handler: app.handler
+      Runtime: nodejs24.x
+      Architectures:
+        - x86_64
+      MemorySize: 512
+      Timeout: 30
+      VpcConfig:
+        SecurityGroupIds:
+          - !Ref LambdaSecurityGroupId
+        SubnetIds:
+          - !Ref LambdaSubnetOne
+          - !Ref LambdaSubnetTwo
+      Environment:
+        Variables:
+          DB_USER: !Ref DbUsername
+          DB_SECRET_ARN: !Ref DbSecretArn
+          DB_NAME: master
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Ref DbSecretArn
+      Events:
+        Root:
+          Type: HttpApi
+          Properties:
+            Path: /
+            Method: get
+        Proxy:
+          Type: HttpApi
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+
+Outputs:
+  ApiUrl:
+    Description: Public Web API URL
+    Value: !Sub 'https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com'

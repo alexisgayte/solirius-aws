@@ -68,6 +68,8 @@ terraform -chdir=infra init \
   -backend-config="region=$AWS_REGION" \
   -backend-config="use_lockfile=true"
 terraform -chdir=infra apply \
+  -var="terraform_state_bucket=terraform-318181008749-eu-north-1-an" \
+  -var="terraform_state_key=node-web-api/terraform.tfstate" \
   -var="github_repository=alexisgayte/solirius-aws" \
   -var="github_branch=main" \
   -var="app_stack_name=node-web-api-dev" \

@@ -305,6 +305,7 @@ resource "aws_iam_role_policy" "terraform_backend" {
           "ec2:CreateVpcEndpoint",
           "ec2:DeleteVpcEndpoints",
           "ec2:DescribeVpcEndpoints",
+          "ec2:DescribePrefixLists",
           "ec2:ModifyVpcEndpoint",
         ]
         Resource = "*"

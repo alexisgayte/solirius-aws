@@ -5,6 +5,7 @@ This solution deploys:
 - A public HTTP API Gateway API backed by an AWS Lambda Node.js function.
 - A private RDS for SQL Server Express instance in a dedicated VPC.
 - Lambda and RDS in private subnets with database access restricted to Lambda.
+- A private Secrets Manager VPC endpoint, accessible only by Lambda, for retrieving the RDS-managed credentials.
 - A GitHub Actions workflow that deploys API changes using GitHub OIDC.
 
 ## Prerequisites
@@ -15,7 +16,7 @@ This solution deploys:
 
 ## Provision AWS infrastructure
 
-Terraform creates the private VPC, RDS SQL Server instance, SAM artifact bucket, GitHub OIDC provider, and a deployment role restricted to the configured repository and branch.
+Terraform creates the private VPC, RDS SQL Server instance, Secrets Manager VPC endpoint, SAM artifact bucket, GitHub OIDC provider, and a deployment role restricted to the configured repository and branch. The interface endpoint lets the Lambda retrieve its RDS-managed credentials without adding internet access to the private subnets.
 
 GitHub's immutable OIDC subject is used for the deployment role. The `github_owner_id` and `github_repository_id` Terraform variables default to this repository's IDs; update them when adapting the configuration to another repository. The trust subject has the form `repo:owner@owner-id/repository@repository-id:ref:refs/heads/branch`.
 

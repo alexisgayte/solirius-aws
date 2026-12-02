@@ -302,6 +302,10 @@ resource "aws_iam_role_policy" "terraform_backend" {
           "ec2:RevokeSecurityGroupEgress",
           "ec2:CreateTags",
           "ec2:DeleteTags",
+          "ec2:CreateVpcEndpoint",
+          "ec2:DeleteVpcEndpoints",
+          "ec2:DescribeVpcEndpoints",
+          "ec2:ModifyVpcEndpoint",
         ]
         Resource = "*"
       },

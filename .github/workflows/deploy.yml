@@ -21,6 +21,8 @@ jobs:
       ENVIRONMENT_NAME: ${{ vars.ENVIRONMENT_NAME }}
       DB_USERNAME: ${{ vars.DB_USERNAME }}
       DB_SECRET_ARN: ${{ vars.DB_SECRET_ARN }}
+      DB_HOST: ${{ vars.DB_HOST }}
+      DB_PORT: ${{ vars.DB_PORT }}
       LAMBDA_SECURITY_GROUP_ID: ${{ vars.LAMBDA_SECURITY_GROUP_ID }}
       LAMBDA_SUBNET_ONE: ${{ vars.LAMBDA_SUBNET_ONE }}
       LAMBDA_SUBNET_TWO: ${{ vars.LAMBDA_SUBNET_TWO }}
@@ -37,6 +39,8 @@ jobs:
           : "${ENVIRONMENT_NAME:?Set the ENVIRONMENT_NAME repository variable}"
           : "${DB_USERNAME:?Set the DB_USERNAME repository variable}"
           : "${DB_SECRET_ARN:?Set the DB_SECRET_ARN repository variable}"
+          : "${DB_HOST:?Set the DB_HOST repository variable}"
+          : "${DB_PORT:?Set the DB_PORT repository variable}"
           : "${LAMBDA_SECURITY_GROUP_ID:?Set the LAMBDA_SECURITY_GROUP_ID repository variable}"
           : "${LAMBDA_SUBNET_ONE:?Set the LAMBDA_SUBNET_ONE repository variable}"
           : "${LAMBDA_SUBNET_TWO:?Set the LAMBDA_SUBNET_TWO repository variable}"
@@ -78,6 +82,8 @@ jobs:
               "EnvironmentName=$ENVIRONMENT_NAME" \
               "DbUsername=$DB_USERNAME" \
               "DbSecretArn=$DB_SECRET_ARN" \
+              "DbHost=$DB_HOST" \
+              "DbPort=$DB_PORT" \
               "LambdaSecurityGroupId=$LAMBDA_SECURITY_GROUP_ID" \
               "LambdaSubnetOne=$LAMBDA_SUBNET_ONE" \
               "LambdaSubnetTwo=$LAMBDA_SUBNET_TWO"

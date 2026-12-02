@@ -13,6 +13,13 @@ Parameters:
   DbSecretArn:
     Type: String
     Description: ARN of the RDS-managed master credentials secret
+  DbHost:
+    Type: String
+    Description: Private RDS SQL Server endpoint
+  DbPort:
+    Type: Number
+    Default: 1433
+    Description: SQL Server port
   LambdaSecurityGroupId:
     Type: AWS::EC2::SecurityGroup::Id
     Description: Security group ID used by the Lambda function
@@ -45,6 +52,8 @@ Resources:
         Variables:
           DB_USER: !Ref DbUsername
           DB_SECRET_ARN: !Ref DbSecretArn
+          DB_HOST: !Ref DbHost
+          DB_PORT: !Ref DbPort
           DB_NAME: master
       Policies:
         - AWSSecretsManagerGetSecretValuePolicy:

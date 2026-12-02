@@ -64,10 +64,15 @@ async function loadDatabaseConfig() {
     SecretId: process.env.DB_SECRET_ARN,
   }));
   const values = JSON.parse(secret.SecretString);
+  const server = process.env.DB_HOST || values.host;
+
+  if (!server) {
+    throw new Error('Database host is not configured');
+  }
 
   return {
-    server: values.host,
-    port: Number(values.port || 1433),
+    server,
+    port: Number(process.env.DB_PORT || values.port || 1433),
     database: process.env.DB_NAME || 'master',
     user: values.username,
     password: values.password,

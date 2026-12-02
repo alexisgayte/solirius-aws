@@ -95,6 +95,8 @@ Add these **repository variables** under **Settings -> Secrets and variables -> 
 | `ENVIRONMENT_NAME` | Same value as Terraform's `environment_name` |
 | `DB_USERNAME` | Same value as Terraform's `db_username` |
 | `DB_SECRET_ARN` | `terraform -chdir=infra output -raw database_secret_arn` |
+| `DB_HOST` | `terraform -chdir=infra output -raw database_endpoint` |
+| `DB_PORT` | `terraform -chdir=infra output -raw database_port` |
 | `LAMBDA_SECURITY_GROUP_ID` | `terraform -chdir=infra output -raw lambda_security_group_id` |
 | `LAMBDA_SUBNET_ONE` | `terraform -chdir=infra output -raw lambda_subnet_one` |
 | `LAMBDA_SUBNET_TWO` | `terraform -chdir=infra output -raw lambda_subnet_two` |
@@ -117,6 +119,8 @@ sam deploy \
     EnvironmentName=dev \
     DbUsername=apiadmin \
     DbSecretArn="$(terraform -chdir=infra output -raw database_secret_arn)" \
+    DbHost="$(terraform -chdir=infra output -raw database_endpoint)" \
+    DbPort="$(terraform -chdir=infra output -raw database_port)" \
     LambdaSecurityGroupId="$(terraform -chdir=infra output -raw lambda_security_group_id)" \
     LambdaSubnetOne="$(terraform -chdir=infra output -raw lambda_subnet_one)" \
     LambdaSubnetTwo="$(terraform -chdir=infra output -raw lambda_subnet_two)"

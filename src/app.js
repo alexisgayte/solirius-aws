@@ -45,7 +45,7 @@ exports.handler = async (event) => {
   }
 
   return json(200, {
-    message: 'Node.js Web API is running',
+    message: 'Hello World API is running',
     endpoints: ['/health', '/db'],
   });
 };

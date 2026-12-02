@@ -344,6 +344,7 @@ resource "aws_iam_role_policy" "terraform_backend" {
           "iam:ListRolePolicies",
           "iam:CreateRole",
           "iam:DeleteRole",
+          "iam:UpdateAssumeRolePolicy",
           "iam:PutRolePolicy",
           "iam:DeleteRolePolicy",
           "iam:AttachRolePolicy",

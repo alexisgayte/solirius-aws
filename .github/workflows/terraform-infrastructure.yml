@@ -27,6 +27,8 @@ jobs:
       TF_STATE_KEY: ${{ vars.TF_STATE_KEY }}
       TF_VAR_github_repository: ${{ github.repository }}
       TF_VAR_github_branch: main
+      TF_VAR_terraform_state_bucket: ${{ vars.TF_STATE_BUCKET }}
+      TF_VAR_terraform_state_key: ${{ vars.TF_STATE_KEY }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4

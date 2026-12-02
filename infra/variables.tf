@@ -28,6 +28,22 @@ variable "github_repository_id" {
   default     = "1479681966"
 }
 
+variable "terraform_role_name" {
+  description = "Name of the pre-created GitHub Actions Terraform role"
+  type        = string
+  default     = "solirius-terraform-github-actions"
+}
+
+variable "terraform_state_bucket" {
+  description = "S3 bucket used for the Terraform remote state"
+  type        = string
+}
+
+variable "terraform_state_key" {
+  description = "S3 object key used for the Terraform remote state"
+  type        = string
+}
+
 variable "github_branch" {
   description = "GitHub branch allowed to trigger and assume the deployment role"
   type        = string

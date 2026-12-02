@@ -33,6 +33,21 @@ variable "github_branch" {
   type        = string
 }
 
+variable "terraform_role_name" {
+  description = "Name of the pre-created GitHub Actions Terraform role"
+  type        = string
+}
+
+variable "terraform_state_bucket" {
+  description = "S3 bucket used for the Terraform remote state"
+  type        = string
+}
+
+variable "terraform_state_key" {
+  description = "S3 object key used for the Terraform remote state"
+  type        = string
+}
+
 data "aws_caller_identity" "current" {}
 
 data "aws_partition" "current" {}
@@ -176,6 +191,43 @@ resource "aws_iam_role_policy" "github_actions_deploy" {
             "iam:PassedToService" = "lambda.amazonaws.com"
           }
         }
+      },
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "terraform_backend" {
+  name = "TerraformStateBackendAccess"
+  role = var.terraform_role_name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "ListTerraformStatePrefix"
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket", "s3:GetBucketLocation"]
+        Resource = "arn:${data.aws_partition.current.partition}:s3:::${var.terraform_state_bucket}"
+        Condition = {
+          StringLike = {
+            "s3:prefix" = [var.terraform_state_key, "${var.terraform_state_key}.tflock"]
+          }
+        }
+      },
+      {
+        Sid    = "ManageTerraformStateAndLockfile"
+        Effect = "Allow"
+        Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+        Resource = [
+          "arn:${data.aws_partition.current.partition}:s3:::${var.terraform_state_bucket}/${var.terraform_state_key}",
+          "arn:${data.aws_partition.current.partition}:s3:::${var.terraform_state_bucket}/${var.terraform_state_key}.tflock",
+        ]
+      },
+      {
+        Sid      = "ReadTerraformRolePolicy"
+        Effect   = "Allow"
+        Action   = ["iam:GetRolePolicy"]
+        Resource = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:role/${var.terraform_role_name}"
       },
     ]
   })

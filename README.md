@@ -21,6 +21,16 @@ GitHub's immutable OIDC subject is used for the deployment role. The `github_own
 
 The infrastructure workflow uses an S3 remote backend so state persists between runs. Before its first run, create a private, versioned, encrypted S3 bucket for Terraform state and a dedicated IAM role trusted for GitHub OIDC from this repository's `main` branch. That role must be allowed to manage the Terraform resources and read/write the state bucket; do not use the narrower API deployment role. The workflow is manual: it always creates a plan, and applies it only when **Apply the generated Terraform plan** is selected.
 
+The Terraform configuration manages the runner role's state-bucket inline policy, but the role and its initial state access are bootstrap resources: they must exist before Terraform can initialize its backend. After adding this configuration to an existing deployment, import the already-created policy into Terraform state using an AWS operator profile:
+
+```bash
+terraform -chdir=infra import \
+  module.iam.aws_iam_role_policy.terraform_backend \
+  "solirius-terraform-github-actions:TerraformStateBackendAccess"
+```
+
+The next operator-run plan will include the read-only `iam:GetRolePolicy` permission Terraform needs to refresh this managed inline policy. Apply that change with the operator profile; the GitHub role is intentionally not allowed to modify its own IAM permissions.
+
 Because the OIDC provider is needed to assume the Terraform role before Terraform runs, import the pre-created provider into the remote state once using an AWS operator profile:
 
 ```bash

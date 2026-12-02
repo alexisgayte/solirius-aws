@@ -52,7 +52,7 @@ jobs:
 
       - name: Initialize Terraform
         run: |
-          terraform -chdir=pipeline init \
+          terraform -chdir=infra init \
             -input=false \
             -backend-config="bucket=$TF_STATE_BUCKET" \
             -backend-config="key=$TF_STATE_KEY" \
@@ -61,12 +61,12 @@ jobs:
 
       - name: Check formatting and validate
         run: |
-          terraform fmt -check -recursive pipeline
-          terraform -chdir=pipeline validate
+          terraform fmt -check -recursive infra
+          terraform -chdir=infra validate
 
       - name: Create Terraform plan
-        run: terraform -chdir=pipeline plan -input=false -out=tfplan
+        run: terraform -chdir=infra plan -input=false -out=tfplan
 
       - name: Apply Terraform plan
         if: inputs.apply
-        run: terraform -chdir=pipeline apply -input=false -auto-approve tfplan
+        run: terraform -chdir=infra apply -input=false -auto-approve tfplan

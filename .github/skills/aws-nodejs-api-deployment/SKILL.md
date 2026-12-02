@@ -31,8 +31,8 @@ Use this skill when creating or changing the AWS deployment templates, the Node.
 1. Map each of the five required outcomes above to the relevant files/resources and identify any gaps before editing.
 2. Implement the smallest cohesive change that meets the criteria. Keep configuration and outputs consistent across Terraform/CloudFormation/SAM and the GitHub Actions workflows.
 3. Validate locally using tools available in the repository. Prefer, as applicable:
-   - `terraform fmt -check -recursive pipeline`
-   - `terraform -chdir=pipeline validate` (initialize providers only if needed)
+   - `terraform fmt -check -recursive infra`
+   - `terraform -chdir=infra validate` (initialize providers only if needed)
    - `sam validate --template-file template.yaml`
    - `sam build --template-file template.yaml`
    - focused application tests or build checks

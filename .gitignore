@@ -1,5 +1,5 @@
 src/node_modules/
 .aws-sam/
-pipeline/.terraform/
-pipeline/terraform.tfstate
-pipeline/terraform.tfstate.*
+infra/.terraform/
+infra/terraform.tfstate
+infra/terraform.tfstate.*

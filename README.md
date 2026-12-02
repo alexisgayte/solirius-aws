@@ -22,14 +22,14 @@ The infrastructure workflow uses an S3 remote backend so state persists between 
 Because the OIDC provider is needed to assume the Terraform role before Terraform runs, import the pre-created provider into the remote state once using an AWS operator profile:
 
 ```bash
-terraform -chdir=pipeline init \
+terraform -chdir=infra init \
   -backend-config="bucket=$TF_STATE_BUCKET" \
   -backend-config="key=$TF_STATE_KEY" \
   -backend-config="region=$AWS_REGION" \
   -backend-config="use_lockfile=true"
-terraform -chdir=pipeline import \
+terraform -chdir=infra import \
   module.iam.aws_iam_openid_connect_provider.github \
-  "arn:aws:iam::ACCOUNT_ID:oidc-provider/token.actions.githubusercontent.com"
+  "arn:aws:iam::318181008749:oidc-provider/token.actions.githubusercontent.com"
 ```
 
 This is the workflow-first bootstrap: the provider and dedicated Terraform role exist before the workflow runs. Alternatively, an AWS operator can initialize the backend and apply Terraform locally; that apply creates the OIDC provider and records it in state, so the import above is not needed. If the provider already exists before a local apply, import it first to avoid a duplicate.
@@ -50,13 +50,13 @@ Open **Actions -> Terraform infrastructure -> Run workflow** on `main`. Leave th
 Alternatively, an AWS operator can provision the infrastructure directly:
 
 ```bash
-terraform -chdir=pipeline init \
+terraform -chdir=infra init \
   -backend-config="bucket=$TF_STATE_BUCKET" \
   -backend-config="key=$TF_STATE_KEY" \
   -backend-config="region=$AWS_REGION" \
   -backend-config="use_lockfile=true"
-terraform -chdir=pipeline apply \
-  -var="github_repository=owner/repository" \
+terraform -chdir=infra apply \
+  -var="github_repository=alexisgayte/solirius-aws" \
   -var="github_branch=main" \
   -var="app_stack_name=node-web-api-dev" \
   -var="environment_name=dev" \
@@ -74,19 +74,21 @@ Add these **repository variables** under **Settings -> Secrets and variables -> 
 | Variable | Value |
 | --- | --- |
 | `AWS_REGION` | AWS region used for this deployment |
-| `AWS_ROLE_ARN` | `terraform -chdir=pipeline output -raw github_actions_role_arn` |
+| `AWS_ROLE_ARN` | `terraform -chdir=infra output -raw github_actions_role_arn` |
 | `APP_STACK_NAME` | Same value as Terraform's `app_stack_name` |
-| `ARTIFACT_BUCKET` | `terraform -chdir=pipeline output -raw artifact_bucket_name` |
+| `ARTIFACT_BUCKET` | `terraform -chdir=infra output -raw artifact_bucket_name` |
 | `ENVIRONMENT_NAME` | Same value as Terraform's `environment_name` |
 | `DB_USERNAME` | Same value as Terraform's `db_username` |
-| `DB_SECRET_ARN` | `terraform -chdir=pipeline output -raw database_secret_arn` |
-| `LAMBDA_SECURITY_GROUP_ID` | `terraform -chdir=pipeline output -raw lambda_security_group_id` |
-| `LAMBDA_SUBNET_ONE` | `terraform -chdir=pipeline output -raw lambda_subnet_one` |
-| `LAMBDA_SUBNET_TWO` | `terraform -chdir=pipeline output -raw lambda_subnet_two` |
+| `DB_SECRET_ARN` | `terraform -chdir=infra output -raw database_secret_arn` |
+| `LAMBDA_SECURITY_GROUP_ID` | `terraform -chdir=infra output -raw lambda_security_group_id` |
+| `LAMBDA_SUBNET_ONE` | `terraform -chdir=infra output -raw lambda_subnet_one` |
+| `LAMBDA_SUBNET_TWO` | `terraform -chdir=infra output -raw lambda_subnet_two` |
 
 The workflow at `.github/workflows/deploy.yml` runs on pushes to `main` and can also be started manually. Keep its watched branch aligned with Terraform's `github_branch`; the IAM trust policy permits only that repository and branch. On each run, it installs dependencies, validates and builds the SAM app, then deploys or updates the API stack.
 
-When migrating an existing deployment from CodePipeline/CodeBuild, back up Terraform state and review `terraform -chdir=pipeline plan` before applying: the obsolete AWS pipeline resources will be removed, while the database and VPC remain Terraform-managed.
+For local commands, edit the `REPLACE_ME` values in `scripts/github-pipeline-env.sh` and source it with `source scripts/github-pipeline-env.sh`. This exports variables only in the current shell; it does not configure GitHub repository variables.
+
+When migrating an existing deployment from CodePipeline/CodeBuild, back up Terraform state and review `terraform -chdir=infra plan` before applying: the obsolete AWS pipeline resources will be removed, while the database and VPC remain Terraform-managed.
 
 ## Deploy the application directly
 
@@ -99,10 +101,10 @@ sam deploy \
   --parameter-overrides \
     EnvironmentName=dev \
     DbUsername=apiadmin \
-    DbSecretArn="$(terraform -chdir=pipeline output -raw database_secret_arn)" \
-    LambdaSecurityGroupId="$(terraform -chdir=pipeline output -raw lambda_security_group_id)" \
-    LambdaSubnetOne="$(terraform -chdir=pipeline output -raw lambda_subnet_one)" \
-    LambdaSubnetTwo="$(terraform -chdir=pipeline output -raw lambda_subnet_two)"
+    DbSecretArn="$(terraform -chdir=infra output -raw database_secret_arn)" \
+    LambdaSecurityGroupId="$(terraform -chdir=infra output -raw lambda_security_group_id)" \
+    LambdaSubnetOne="$(terraform -chdir=infra output -raw lambda_subnet_one)" \
+    LambdaSubnetTwo="$(terraform -chdir=infra output -raw lambda_subnet_two)"
 ```
 
 After deployment, read the `ApiUrl` stack output:

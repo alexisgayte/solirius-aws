@@ -237,6 +237,7 @@ resource "aws_iam_role_policy" "terraform_backend" {
           "s3:ListBucket",
           "s3:GetBucketLocation",
           "s3:GetBucketEncryption",
+          "s3:GetLifecycleConfiguration",
           "s3:PutBucketEncryption",
           "s3:GetBucketPolicy",
           "s3:PutBucketPolicy",

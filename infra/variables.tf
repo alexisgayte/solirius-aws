@@ -16,6 +16,18 @@ variable "github_repository" {
   type        = string
 }
 
+variable "github_owner_id" {
+  description = "Immutable GitHub owner ID used in the OIDC subject"
+  type        = string
+  default     = "7965274"
+}
+
+variable "github_repository_id" {
+  description = "Immutable GitHub repository ID used in the OIDC subject"
+  type        = string
+  default     = "1479681966"
+}
+
 variable "github_branch" {
   description = "GitHub branch allowed to trigger and assume the deployment role"
   type        = string

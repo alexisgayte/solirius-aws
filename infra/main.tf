@@ -15,9 +15,11 @@ module "database" {
 module "iam" {
   source = "./modules/iam"
 
-  environment_name    = var.environment_name
-  app_stack_name      = var.app_stack_name
-  artifact_bucket_arn = module.s3.bucket_arn
-  github_repository   = var.github_repository
-  github_branch       = var.github_branch
+  environment_name     = var.environment_name
+  app_stack_name       = var.app_stack_name
+  artifact_bucket_arn  = module.s3.bucket_arn
+  github_repository    = var.github_repository
+  github_owner_id      = var.github_owner_id
+  github_repository_id = var.github_repository_id
+  github_branch        = var.github_branch
 }

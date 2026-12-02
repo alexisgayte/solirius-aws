@@ -17,6 +17,8 @@ This solution deploys:
 
 Terraform creates the private VPC, RDS SQL Server instance, SAM artifact bucket, GitHub OIDC provider, and a deployment role restricted to the configured repository and branch.
 
+GitHub's immutable OIDC subject is used for the deployment role. The `github_owner_id` and `github_repository_id` Terraform variables default to this repository's IDs; update them when adapting the configuration to another repository. The trust subject has the form `repo:owner@owner-id/repository@repository-id:ref:refs/heads/branch`.
+
 The infrastructure workflow uses an S3 remote backend so state persists between runs. Before its first run, create a private, versioned, encrypted S3 bucket for Terraform state and a dedicated IAM role trusted for GitHub OIDC from this repository's `main` branch. That role must be allowed to manage the Terraform resources and read/write the state bucket; do not use the narrower API deployment role. The workflow is manual: it always creates a plan, and applies it only when **Apply the generated Terraform plan** is selected.
 
 Because the OIDC provider is needed to assume the Terraform role before Terraform runs, import the pre-created provider into the remote state once using an AWS operator profile:

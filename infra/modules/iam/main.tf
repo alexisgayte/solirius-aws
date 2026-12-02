@@ -126,6 +126,11 @@ resource "aws_iam_role_policy" "github_actions_deploy" {
       },
       {
         Effect   = "Allow"
+        Action   = "cloudformation:CreateChangeSet"
+        Resource = "arn:${data.aws_partition.current.partition}:cloudformation:${data.aws_region.current.region}:aws:transform/Serverless-2016-10-31"
+      },
+      {
+        Effect   = "Allow"
         Action   = "cloudformation:ValidateTemplate"
         Resource = "*"
       },
@@ -233,8 +238,19 @@ resource "aws_iam_role_policy" "terraform_backend" {
           "s3:GetBucketLocation",
           "s3:GetBucketEncryption",
           "s3:PutBucketEncryption",
+          "s3:GetBucketPolicy",
+          "s3:PutBucketPolicy",
+          "s3:DeleteBucketPolicy",
+          "s3:GetBucketPolicyStatus",
           "s3:GetPublicAccessBlock",
           "s3:PutPublicAccessBlock",
+          "s3:GetBucketAcl",
+          "s3:PutBucketAcl",
+          "s3:GetBucketCors",
+          "s3:PutBucketCors",
+          "s3:DeleteBucketCors",
+          "s3:GetBucketVersioning",
+          "s3:PutBucketVersioning",
           "s3:GetBucketTagging",
           "s3:PutBucketTagging",
           "s3:GetObject",
@@ -252,6 +268,7 @@ resource "aws_iam_role_policy" "terraform_backend" {
         Action = [
           "ec2:DescribeAvailabilityZones",
           "ec2:DescribeVpcs",
+          "ec2:DescribeVpcAttribute",
           "ec2:DescribeSubnets",
           "ec2:DescribeRouteTables",
           "ec2:DescribeSecurityGroups",

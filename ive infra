@@ -1,0 +1,43 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": [
+                "s3:ListBucket",
+                "s3:GetBucketLocation"
+            ],
+            "Condition": {
+                "StringLike": {
+                    "s3:prefix": [
+                        "node-web-api/terraform.tfstate",
+                        "node-web-api/terraform.tfstate.tflock"
+                    ]
+                }
+            },
+            "Effect": "Allow",
+            "Resource": "arn:aws:s3:::terraform-318181008749-eu-north-1-an",
+            "Sid": "ListTerraformStatePrefix"
+        },
+        {
+            "Action": [
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject"
+            ],
+            "Effect": "Allow",
+            "Resource": [
+                "arn:aws:s3:::terraform-318181008749-eu-north-1-an/node-web-api/terraform.tfstate",
+                "arn:aws:s3:::terraform-318181008749-eu-north-1-an/node-web-api/terraform.tfstate.tflock"
+            ],
+            "Sid": "ManageTerraformStateAndLockfile"
+        },
+        {
+            "Action": [
+                "iam:GetRolePolicy"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:iam::318181008749:role/solirius-terraform-github-actions",
+            "Sid": "ReadTerraformRolePolicy"
+        }
+    ]
+}
